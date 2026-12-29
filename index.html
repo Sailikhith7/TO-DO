@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mandala Chart — Interactive 9×9 Goal Grid</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=7" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand" title="Mandala Chart">
+          <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="5.5" height="5.5" rx="1.2" />
+            <rect x="9.25" y="2" width="5.5" height="5.5" rx="1.2" />
+            <rect x="16.5" y="2" width="5.5" height="5.5" rx="1.2" />
+            <rect x="2" y="9.25" width="5.5" height="5.5" rx="1.2" />
+            <rect x="9.25" y="9.25" width="5.5" height="5.5" rx="1.2" class="brand-center" />
+            <rect x="16.5" y="9.25" width="5.5" height="5.5" rx="1.2" />
+            <rect x="2" y="16.5" width="5.5" height="5.5" rx="1.2" />
+            <rect x="9.25" y="16.5" width="5.5" height="5.5" rx="1.2" />
+            <rect x="16.5" y="16.5" width="5.5" height="5.5" rx="1.2" />
+          </svg>
+          <span class="brand-text">Mandala</span>
+        </div>
+
+        <div class="divider-v" aria-hidden="true"></div>
+
+        <!-- Chart Switcher -->
+        <div class="chart-switcher">
+          <button id="chartMenuBtn" class="chart-title-btn" type="button" aria-haspopup="true" aria-expanded="false">
+            <span id="chartTitleDisplay" class="chart-title-text">Untitled Chart</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="chartMenu" class="popover-menu" hidden>
+            <div class="popover-section-label">Your Charts</div>
+            <div id="chartList" class="chart-list"></div>
+            <div class="popover-divider"></div>
+            <button id="newChartBtn" class="menu-item" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>New blank chart</span>
+            </button>
+            <button id="openTemplatesBtn" class="menu-item" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              <span>Start from template</span>
+            </button>
+            <button id="duplicateChartBtn" class="menu-item" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Duplicate current chart</span>
+            </button>
+            <button id="renameChartBtn" class="menu-item" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+              <span>Rename current chart</span>
+            </button>
+            <button id="deleteChartBtn" class="menu-item danger" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              <span>Delete current chart</span>
+            </button>
+          </div>
+        </div>
+
+        <span id="saveStatus" class="save-status" aria-live="polite">Saved locally</span>
+      </div>
+
+      <div class="topbar-center">
+        <!-- Overall Progress Pill -->
+        <div class="progress-pill" title="Completed action items out of 64">
+          <div class="progress-track">
+            <div id="overallProgressBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <span id="overallProgressText" class="progress-text">0 / 64</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="allTasksBtn" class="btn-secondary tasks-toggle-btn" type="button" aria-pressed="false" title="Show all tasks across the chart sorted by day">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span class="btn-label">All Tasks</span>
+          <span id="allTasksBtnCount" class="tasks-btn-count" hidden>0</span>
+        </button>
+
+        <div class="segmented-control" role="group" aria-label="View mode">
+          <button id="viewGridBtn" class="seg-btn active" type="button" title="Full 9×9 grid">9×9</button>
+          <button id="viewFocusBtn" class="seg-btn" type="button" title="Focus on one 3×3 block">Focus</button>
+        </div>
+
+        <div class="icon-btn-group">
+          <button id="undoBtn" class="icon-btn" type="button" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          </button>
+          <button id="redoBtn" class="icon-btn" type="button" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+          </button>
+        </div>
+
+        <button id="toggleColorsBtn" class="icon-btn active" type="button" title="Toggle pillar colors" aria-label="Toggle pillar colors">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+        </button>
+
+        <!-- Export Menu -->
+        <div class="export-wrapper">
+          <button id="exportMenuBtn" class="btn-secondary" type="button" aria-haspopup="true" aria-expanded="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <span class="btn-label">Export</span>
+          </button>
+          <div id="exportMenu" class="popover-menu align-right" hidden>
+            <button id="exportPngBtn" class="menu-item" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              <span>Download as PNG image</span>
+            </button>
+            <button id="printBtn" class="menu-item" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span>Print / Save as PDF</span>
+            </button>
+            <div class="popover-divider"></div>
+            <button id="exportJsonBtn" class="menu-item" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>Backup as JSON</span>
+            </button>
+            <button id="importJsonBtn" class="menu-item" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <span>Import JSON backup</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="themeToggleBtn" class="icon-btn" type="button" title="Toggle dark mode" aria-label="Toggle dark mode">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+
+        <button id="helpBtn" class="icon-btn" type="button" title="Tips & shortcuts" aria-label="Tips and shortcuts">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Print-only header -->
+    <div class="print-header">
+      <h1 id="printTitle">Mandala Chart</h1>
+      <span id="printSubtitle">9×9 Goal Planning Grid</span>
+    </div>
+
+    <!-- Main Workspace (Mandala Grid View + Side-by-Side All Tasks Panel) -->
+    <main id="boardView" class="workspace">
+      <div class="board-column">
+        <!-- Quick focus bar (visible in Focus mode) -->
+        <div id="focusBar" class="focus-bar" hidden>
+          <button id="backToGridBtn" class="btn-ghost" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Full 9×9 Grid</span>
+          </button>
+          <div class="focus-title-group">
+            <span id="focusBadge" class="focus-badge">Center</span>
+            <h2 id="focusTitle" class="focus-title">Main Goal & 8 Pillars</h2>
+          </div>
+          <div id="minimap" class="minimap" role="navigation" aria-label="Jump to 3×3 block"></div>
+        </div>
+
+        <!-- Mandala Grid Container -->
+        <div class="board-wrap">
+          <div id="mandalaBoard" class="mandala-board mode-grid" role="grid" aria-label="Mandala Chart 9 by 9 grid"></div>
+        </div>
+
+        <!-- Subtle bottom hint bar -->
+        <div class="hint-bar">
+          <span>Click any empty cell to type</span>
+          <span class="dot">·</span>
+          <span>Click any filled subpart to open its To-Do List page</span>
+          <span class="dot">·</span>
+          <span>Hover a cell to edit inline or check off</span>
+          <button id="hintTemplateBtn" class="hint-link" type="button">Try an example template</button>
+        </div>
+      </div>
+
+      <!-- All Tasks Side Panel (docked beside the 9×9 grid) -->
+      <aside id="allTasksPanel" class="all-tasks-panel" aria-label="All tasks sorted by day" hidden>
+        <div class="atp-header">
+          <div>
+            <h2 class="atp-title">All Tasks</h2>
+            <p id="atpSubtitle" class="atp-subtitle">Sorted by day</p>
+          </div>
+          <button id="closeAllTasksBtn" class="icon-btn" type="button" aria-label="Close All Tasks panel">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="atp-filters" role="group" aria-label="Filter all tasks">
+          <button class="atp-filter-btn active" type="button" data-atp-filter="all">All <span id="atpCountAll">0</span></button>
+          <button class="atp-filter-btn" type="button" data-atp-filter="active">Active <span id="atpCountActive">0</span></button>
+          <button class="atp-filter-btn" type="button" data-atp-filter="completed">Done <span id="atpCountDone">0</span></button>
+        </div>
+
+        <div id="atpListWrap" class="atp-list-wrap"></div>
+
+        <div id="atpEmpty" class="atp-empty" hidden>
+          <p id="atpEmptyTitle" class="atp-empty-title">No tasks yet</p>
+          <p id="atpEmptyDesc" class="atp-empty-desc">Click any filled subpart in the 9×9 grid to add tasks, and they will all appear here sorted by day.</p>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Dedicated Subpart / Pillar To-Do Page View -->
+    <main id="todoPageView" class="todo-page" hidden>
+      <div class="todo-page-inner">
+        <div class="todo-nav-row">
+          <button id="todoBackBtn" class="btn-ghost" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Back to Chart</span>
+          </button>
+          <nav id="todoBreadcrumbs" class="breadcrumbs" aria-label="Breadcrumb"></nav>
+        </div>
+
+        <section class="todo-hero">
+          <div class="todo-hero-top">
+            <span id="todoPillarBadge" class="todo-pillar-badge">
+              <span class="todo-pillar-dot" aria-hidden="true"></span>
+              <span id="todoPillarBadgeText">Subpart</span>
+            </span>
+            <div class="todo-hero-actions">
+              <button id="todoToggleDoneBtn" class="btn-secondary" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span id="todoToggleDoneLabel">Mark complete</span>
+              </button>
+              <button id="todoFocusBlockBtn" class="btn-ghost" type="button" hidden>
+                <span>Open 3×3 block</span>
+              </button>
+            </div>
+          </div>
+
+          <input id="todoPageTitle" class="todo-title-input" type="text" maxlength="100" placeholder="Untitled subpart" aria-label="Subpart title" />
+
+          <div class="todo-meta-row">
+            <div class="todo-progress-wrap">
+              <div class="todo-progress-track">
+                <div id="todoProgressBar" class="todo-progress-fill" style="width: 0%"></div>
+              </div>
+              <span id="todoProgressText" class="todo-progress-text">0 / 0 tasks done</span>
+            </div>
+            <label class="todo-due-inline">
+              <span>Target date</span>
+              <span class="date-picker-wrap date-picker-sm">
+                <input id="todoPageDue" class="field-input field-input-sm date-picker-input" type="text" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" inputmode="numeric" aria-label="Target date (dd/mm/yyyy)" />
+                <button id="todoPageDueBtn" class="date-picker-trigger" type="button" aria-label="Open target date calendar" title="Choose date">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                </button>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Subparts Grid (only shown on Pillar pages) -->
+        <section id="pillarSubpartsSection" class="todo-card" hidden>
+          <div class="todo-card-header">
+            <h2 class="todo-section-title">Subparts in this Pillar</h2>
+            <span id="pillarSubpartsCount" class="todo-section-meta">0 / 8 completed</span>
+          </div>
+          <p class="todo-section-hint">Click any filled subpart to open its dedicated To-Do list, or fill empty slots here.</p>
+          <div id="pillarSubpartsGrid" class="subparts-grid"></div>
+        </section>
+
+        <!-- Dedicated To-Do List Card -->
+        <section class="todo-card">
+          <div class="todo-card-header">
+            <h2 class="todo-section-title">To-Do List</h2>
+            <div class="todo-filters" role="group" aria-label="Filter tasks">
+              <button class="todo-filter-btn active" type="button" data-filter="all">All <span id="countAll">0</span></button>
+              <button class="todo-filter-btn" type="button" data-filter="active">Active <span id="countActive">0</span></button>
+              <button class="todo-filter-btn" type="button" data-filter="completed">Done <span id="countDone">0</span></button>
+            </div>
+          </div>
+
+          <form id="todoAddForm" class="todo-add-form">
+            <input id="todoNewInput" class="todo-add-input" type="text" placeholder="Add a to-do task (e.g. Read chapter 3 notes)…" autocomplete="off" />
+            <span class="date-picker-wrap todo-add-due">
+              <input id="todoNewDue" class="field-input date-picker-input" type="text" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" inputmode="numeric" aria-label="Task due date (dd/mm/yyyy)" title="Optional due date — remembers your last chosen month & year" />
+              <button id="todoNewDueBtn" class="date-picker-trigger" type="button" aria-label="Open due date calendar" title="Choose date">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+              </button>
+            </span>
+            <button class="btn-primary todo-add-btn" type="submit">Add task</button>
+          </form>
+
+          <ul id="todoList" class="todo-list" aria-label="Tasks"></ul>
+
+          <div id="todoEmpty" class="todo-empty" hidden>
+            <p id="todoEmptyTitle" class="todo-empty-title">No tasks yet</p>
+            <p id="todoEmptyDesc" class="todo-empty-desc">Break this down into small, concrete next steps and press Enter to add each one.</p>
+          </div>
+
+          <div id="todoFooterBar" class="todo-footer-bar" hidden>
+            <span id="todoRemainingText" class="todo-remaining-text">0 remaining</span>
+            <button id="todoClearCompletedBtn" class="btn-ghost btn-sm" type="button">Clear completed</button>
+          </div>
+        </section>
+
+        <!-- Notes Card -->
+        <section class="todo-card">
+          <div class="todo-card-header">
+            <h2 class="todo-section-title">Notes &amp; Resources</h2>
+            <span class="todo-section-meta">Autosaved</span>
+          </div>
+          <textarea id="todoPageNotes" class="field-textarea todo-notes-area" rows="4" placeholder="Links, syllabus topics, key concepts, reminders, or reflections…"></textarea>
+        </section>
+      </div>
+    </main>
+
+    <!-- Inspector Drawer for cell notes & due date -->
+    <aside id="inspector" class="inspector" aria-label="Cell details" hidden>
+      <div class="inspector-header">
+        <div>
+          <span id="inspectorTypeBadge" class="inspector-badge">Action Item</span>
+          <h3 id="inspectorHeading" class="inspector-heading">Cell Details</h3>
+        </div>
+        <button id="closeInspectorBtn" class="icon-btn" type="button" aria-label="Close details panel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="inspector-body">
+        <label class="field">
+          <span class="field-label">Goal / Action Text</span>
+          <textarea id="inspectorText" class="field-textarea" rows="3" placeholder="Write a clear, specific goal or action..."></textarea>
+        </label>
+
+        <div id="inspectorSyncNote" class="sync-note" hidden>
+          Synced automatically with the matching pillar in the center 3×3 block.
+        </div>
+
+        <label id="inspectorDoneRow" class="toggle-row">
+          <input id="inspectorDone" type="checkbox" />
+          <span>Mark as completed</span>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Target Date (optional)</span>
+          <input id="inspectorDate" class="field-input" type="date" />
+        </label>
+
+        <label class="field">
+          <span class="field-label">Notes &amp; Reflections</span>
+          <textarea id="inspectorNotes" class="field-textarea" rows="6" placeholder="Milestones, habits, links, or reminders..."></textarea>
+        </label>
+
+        <div class="inspector-actions">
+          <button id="inspectorOpenPageBtn" class="btn-primary full-width" type="button" hidden>
+            Open To-Do List page
+          </button>
+          <button id="inspectorZoomBtn" class="btn-secondary full-width" type="button">
+            Focus on this 3×3 block
+          </button>
+          <button id="inspectorClearBtn" class="btn-danger-ghost full-width" type="button">
+            Clear this cell
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Templates Modal -->
+    <div id="templatesModal" class="modal-backdrop" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="templatesModalTitle">
+        <div class="modal-header">
+          <div>
+            <h2 id="templatesModalTitle">Start from a Template</h2>
+            <p class="modal-subtitle">Creates a new chart so your existing work stays untouched.</p>
+          </div>
+          <button class="icon-btn modal-close" type="button" data-close="templatesModal" aria-label="Close">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <div id="templateGrid" class="template-grid"></div>
+      </div>
+    </div>
+
+    <!-- Rename / Text Prompt Modal -->
+    <div id="promptModal" class="modal-backdrop" hidden>
+      <div class="modal-card modal-small" role="dialog" aria-modal="true" aria-labelledby="promptModalTitle">
+        <div class="modal-header">
+          <h2 id="promptModalTitle">Rename Chart</h2>
+          <button class="icon-btn modal-close" type="button" data-close="promptModal" aria-label="Close">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <form id="promptForm" class="modal-form">
+          <input id="promptInput" class="field-input" type="text" maxlength="80" placeholder="Chart name" required />
+          <div class="modal-footer">
+            <button class="btn-ghost" type="button" data-close="promptModal">Cancel</button>
+            <button class="btn-primary" type="submit">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="helpModal" class="modal-backdrop" hidden>
+      <div class="modal-card modal-small" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+        <div class="modal-header">
+          <h2 id="helpModalTitle">How to Use a Mandala Chart</h2>
+          <button class="icon-btn modal-close" type="button" data-close="helpModal" aria-label="Close">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <div class="help-content">
+          <ol class="help-steps">
+            <li><strong>Set your Main Goal</strong> in the very center cell of the 9×9 grid.</li>
+            <li><strong>Add 8 Pillars (Sub-Goals)</strong> around the center. Each one mirrors automatically to the middle of its own outer 3×3 block.</li>
+            <li><strong>Break each Pillar into 8 Actions</strong> — concrete habits, tasks, or milestones you can check off as you make progress.</li>
+          </ol>
+          <div class="shortcut-list">
+            <div class="shortcut-row"><kbd>Click</kbd><span>Empty cell to type · Filled cell to open To-Do page</span></div>
+            <div class="shortcut-row"><kbd>Hover ✎</kbd><span>Quick-edit a filled cell inline on the grid</span></div>
+            <div class="shortcut-row"><kbd>Enter</kbd><span>Save &amp; move to next cell</span></div>
+            <div class="shortcut-row"><kbd>Tab</kbd><span>Move forward / <kbd>Shift+Tab</kbd> back</span></div>
+            <div class="shortcut-row"><kbd>Arrows</kbd><span>Navigate across the grid when typing</span></div>
+            <div class="shortcut-row"><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd><span>Undo &amp; redo changes</span></div>
+          </div>
+          <p class="help-note">Everything is automatically saved in your browser's local storage. Use <strong>Export → Backup as JSON</strong> to keep a portable copy.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hidden file input for JSON import -->
+    <input id="importFileInput" type="file" accept=".json,application/json" hidden />
+
+    <!-- Shared Sticky Calendar Popover -->
+    <div id="calendarPopover" class="cal-popover" role="dialog" aria-label="Calendar date picker" hidden>
+      <div class="cal-header">
+        <button id="calPrevMonth" class="cal-nav-btn" type="button" aria-label="Previous month" title="Previous month">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="cal-selects">
+          <select id="calMonthSelect" class="cal-select" aria-label="Month"></select>
+          <select id="calYearSelect" class="cal-select" aria-label="Year"></select>
+        </div>
+        <button id="calNextMonth" class="cal-nav-btn" type="button" aria-label="Next month" title="Next month">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div class="cal-weekdays" aria-hidden="true">
+        <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+      </div>
+      <div id="calDaysGrid" class="cal-days"></div>
+      <div class="cal-footer">
+        <button id="calClearBtn" class="cal-foot-btn" type="button">Clear</button>
+        <span id="calStickyHint" class="cal-sticky-hint" title="Month and year stay saved until you change them">Saved view</span>
+        <button id="calTodayBtn" class="cal-foot-btn accent" type="button">Today</button>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script src="app.js?v=7"></script>
+</body>
+</html>
